@@ -1,0 +1,234 @@
+local player = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local userId = player.UserId
+local userDataFolder = workspace:WaitForChild("UserData"):WaitForChild("User_" .. userId)
+local dataFolder = userDataFolder:WaitForChild("Data")
+
+-- ตัวแปรสถานะ (ลอจิก V15 เดิมเป๊ะ)
+_G.AutoMagma = _G.AutoMagma or false
+_G.AutoRespawn = _G.AutoRespawn or false
+_G.AutoTPVokun = _G.AutoTPVokun or false
+_G.HakiEcoDrain = _G.HakiEcoDrain or false
+
+local FarmPos = Vector3.new(4571, 221, 5122)
+
+-- ==========================================
+-- 🛠️ 1. ลอจิกการทำงานทั้งหมด (V15 Original)
+-- ==========================================
+
+local function forceRespawn()
+    pcall(function()
+        for i = 0, 9 do
+            game:GetService("ReplicatedStorage").Connections.Spawn:FireServer(i)
+        end
+    end)
+end
+
+-- V15: Haki Eco-Drain
+task.spawn(function()
+    while task.wait(0.1) do
+        if _G.HakiEcoDrain then
+            pcall(function()
+                local char = player.Character
+                local hum = char and char:FindFirstChild("Humanoid")
+                local lvlVal = dataFolder:FindFirstChild("HakiLvl")
+                
+                if hum and hum.Health > 0 and lvlVal then
+                    local currentLvl = tonumber(lvlVal.Value) or 248
+                    local kenRemote = userDataFolder:FindFirstChild("III")
+                    local busoRemote = userDataFolder:FindFirstChild("UpdateHaki")
+                    
+                    if busoRemote then busoRemote:FireServer() end
+                    if kenRemote then
+                        kenRemote:FireServer("On", currentLvl)
+                        task.wait(0.05)
+                        kenRemote:FireServer("Off", currentLvl)
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- V15: Vokun TP & Lock & Respawn
+task.spawn(function()
+    while task.wait(0.5) do
+        if _G.AutoTPVokun then
+            pcall(function()
+                local char = player.Character
+                local hum = char and char:FindFirstChild("Humanoid")
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                
+                if not char or not hum or hum.Health <= 0 then
+                    if _G.AutoRespawn then forceRespawn() end
+                elseif hrp and (hrp.Position - FarmPos).Magnitude > 10 then
+                    hrp.CFrame = CFrame.new(FarmPos)
+                end
+            end)
+        end
+    end
+end)
+
+-- V15: Magma Nuke
+task.spawn(function()
+    while task.wait(0.5) do
+        if _G.AutoMagma then
+            pcall(function()
+                local char = player.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local remote = char and char:FindFirstChild("Powers") and char.Powers:FindFirstChild("Magma") and char.Powers.Magma:FindFirstChild("RemoteEvent")
+                if remote and hrp then
+                    remote:FireServer("MagmaPower4", "Create", hrp.CFrame * CFrame.new(0, 0, -10), workspace.Enemies)
+                end
+            end)
+        end
+    end
+end)
+
+-- ==========================================
+-- 🎨 2. Premium GUI (แต่งหน้าตาใหม่ให้โคตรตึง)
+-- ==========================================
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LunaV15_Premium"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- กรอบหลัก (Main Window)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 260, 0, 420)
+MainFrame.Position = UDim2.new(0.5, -130, 0.5, -210)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25) -- สีเทาเข้มอมน้ำเงินดูแพง
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 255, 200)
+MainStroke.Thickness = 2
+MainStroke.Transparency = 0.5
+MainStroke.Parent = MainFrame
+
+-- หัวข้อ (Title)
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "💎 LUNA: V15 PREMIUM"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = MainFrame
+
+-- เส้นกั้น (Separator)
+local Line = Instance.new("Frame")
+Line.Size = UDim2.new(0.9, 0, 0, 2)
+Line.Position = UDim2.new(0.05, 0, 0, 40)
+Line.BackgroundColor3 = Color3.fromRGB(0, 255, 200)
+Line.BorderSizePixel = 0
+Line.Parent = MainFrame
+
+-- กรอบแสดงผลฮาคิ (Dashboard)
+local DashFrame = Instance.new("Frame")
+DashFrame.Size = UDim2.new(0.9, 0, 0, 70)
+DashFrame.Position = UDim2.new(0.05, 0, 0, 50)
+DashFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+DashFrame.Parent = MainFrame
+
+local DashCorner = Instance.new("UICorner")
+DashCorner.CornerRadius = UDim.new(0, 6)
+DashCorner.Parent = DashFrame
+
+local DashStroke = Instance.new("UIStroke")
+DashStroke.Color = Color3.fromRGB(60, 60, 70)
+DashStroke.Thickness = 1
+DashStroke.Parent = DashFrame
+
+local HakiDisplay = Instance.new("TextLabel")
+HakiDisplay.Size = UDim2.new(1, 0, 1, 0)
+HakiDisplay.Text = "Loading Data..."
+HakiDisplay.TextColor3 = Color3.fromRGB(200, 200, 255)
+HakiDisplay.BackgroundTransparency = 1
+HakiDisplay.Font = Enum.Font.Code
+HakiDisplay.TextSize = 14
+HakiDisplay.Parent = DashFrame
+
+-- อัปเดตหน้าจอ Dashboard
+task.spawn(function()
+    while task.wait(0.1) do
+        pcall(function()
+            local lvl = dataFolder.HakiLvl.Value
+            local exp1 = dataFolder.Haki_Exp1.Value
+            local exp2 = dataFolder.Haki_Exp2.Value
+            HakiDisplay.Text = string.format("⚡ HAKI LEVEL: %d\n📈 EXP: %d / %d", lvl, exp1, exp2)
+        end)
+    end
+end)
+
+-- คอนเทนเนอร์ปุ่ม (จัดเรียงอัตโนมัติ)
+local ButtonContainer = Instance.new("Frame")
+ButtonContainer.Size = UDim2.new(0.9, 0, 1, -140)
+ButtonContainer.Position = UDim2.new(0.05, 0, 0, 130)
+ButtonContainer.BackgroundTransparency = 1
+ButtonContainer.Parent = MainFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Padding = UDim.new(0, 10)
+UIListLayout.Parent = ButtonContainer
+
+-- ฟังก์ชันสร้างปุ่มหรูๆ
+local function createPremiumBtn(text, varName)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 45)
+    btn.Text = text .. (_G[varName] and " [ON]" or " [OFF]")
+    btn.BackgroundColor3 = _G[varName] and Color3.fromRGB(0, 180, 100) or Color3.fromRGB(180, 40, 40)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 14
+    btn.Parent = ButtonContainer
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        _G[varName] = not _G[varName]
+        btn.Text = text .. (_G[varName] and " [ON]" or " [OFF]")
+        btn.BackgroundColor3 = _G[varName] and Color3.fromRGB(0, 180, 100) or Color3.fromRGB(180, 40, 40)
+    end)
+    return btn
+end
+
+-- สร้างปุ่มทั้งหมด
+createPremiumBtn("🎯 Auto TP Vokun", "AutoTPVokun")
+createPremiumBtn("♻️ Smart Respawn", "AutoRespawn")
+createPremiumBtn("⚡ Haki Eco-Drain", "HakiEcoDrain")
+createPremiumBtn("🔥 Magma Auto Nuke", "AutoMagma")
+
+-- ปุ่มเปิด-ปิดเมนูแบบแคปซูล
+local ToggleUI = Instance.new("TextButton")
+ToggleUI.Size = UDim2.new(0, 100, 0, 35)
+ToggleUI.Position = UDim2.new(0, 15, 0.9, -15)
+ToggleUI.Text = "👁️ Toggle UI"
+ToggleUI.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+ToggleUI.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleUI.Font = Enum.Font.GothamBold
+ToggleUI.TextSize = 12
+ToggleUI.Parent = ScreenGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(1, 0) -- โค้งเป็นแคปซูล
+ToggleCorner.Parent = ToggleUI
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Color = Color3.fromRGB(0, 255, 200)
+ToggleStroke.Thickness = 1
+ToggleStroke.Parent = ToggleUI
+
+ToggleUI.MouseButton1Click:Connect(function() 
+    MainFrame.Visible = not MainFrame.Visible 
+end)
